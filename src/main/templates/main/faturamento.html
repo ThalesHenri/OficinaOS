@@ -1,0 +1,57 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Faturamento - OficinaOS{% endblock %}
+
+{% block header_title %}Faturamento{% endblock %}
+{% block header_subtitle %}Detalhes e ordens concluídas{% endblock %}
+
+{% block content %}
+<div class="p-4 pb-32 space-y-6">
+    <div class="grid gap-4 sm:grid-cols-3">
+        <div class="card-os">
+            <p class="text-sm uppercase tracking-[0.3em] text-slate-400">Total faturado</p>
+            <p class="mt-4 text-3xl font-bold text-slate-100">R$ {{ total_faturamento|floatformat:2 }}</p>
+        </div>
+        <div class="card-os">
+            <p class="text-sm uppercase tracking-[0.3em] text-slate-400">Média por OS</p>
+            <p class="mt-4 text-3xl font-bold text-slate-100">R$ {{ media_ordem|floatformat:2 }}</p>
+        </div>
+        <div class="card-os">
+            <p class="text-sm uppercase tracking-[0.3em] text-slate-400">30 dias</p>
+            <p class="mt-4 text-3xl font-bold text-slate-100">R$ {{ faturamento_30_dias|floatformat:2 }}</p>
+        </div>
+    </div>
+
+    <div class="card-os">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <p class="text-sm uppercase tracking-[0.3em] text-slate-600 dark:text-slate-400">Ordens concluídas</p>
+                <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100 mt-2">Histórico recente</h2>
+            </div>
+        </div>
+        {% if ordens_concluidas %}
+            <div class="space-y-3">
+                {% for os in ordens_concluidas|slice:":10" %}
+                <div class="rounded-3xl bg-slate-100 dark:bg-slate-800 p-4 border border-slate-200 dark:border-slate-700">
+                    <div class="flex items-center justify-between gap-4">
+                        <div>
+                            <p class="text-slate-500 dark:text-slate-400 text-xs uppercase tracking-[0.22em]">OS #{{ os.id }}</p>
+                            <p class="mt-2 text-lg font-bold text-slate-900 dark:text-slate-100">{{ os.veiculo.modelo }} - {{ os.veiculo.placa }}</p>
+                        </div>
+                        <p class="text-slate-700 dark:text-slate-200 text-sm font-semibold">R$ {{ os.valor_total|floatformat:2 }}</p>
+                    </div>
+                    <div class="mt-3 flex flex-col gap-2 text-slate-600 dark:text-slate-400 text-sm">
+                        <span>Concluída em {{ os.data_conclusao|date:"d/m/Y" }}</span>
+                        <span>Cliente: {{ os.cliente.nome }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="rounded-3xl bg-slate-100 dark:bg-slate-800 p-6 text-slate-600 dark:text-slate-400 text-center">
+                Nenhuma ordem concluída encontrada ainda.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

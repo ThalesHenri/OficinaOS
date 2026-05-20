@@ -1,0 +1,126 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Dashboard - OficinaOS{% endblock %}
+{% block header_title %}Dashboard{% endblock %}
+{% block header_subtitle %}Oficina OS{% endblock %}
+
+{% block content %}
+<div class="p-4 pb-32">
+    <!-- Filtros -->
+    <div class="mb-6 flex gap-2 overflow-x-auto pb-2">
+        <a href="{% url 'index' %}" class="px-4 py-2 rounded-full {% if status_filter == '' %}bg-blue-600 text-white{% else %}bg-slate-200 text-slate-700 hover:bg-slate-300{% endif %} font-semibold text-sm whitespace-nowrap transition-colors">
+            Todas
+        </a>
+        <a href="{% url 'index' %}?status=pendente" class="px-4 py-2 rounded-full {% if status_filter == 'pendente' %}bg-blue-600 text-white{% else %}bg-slate-200 text-slate-700 hover:bg-slate-300{% endif %} font-semibold text-sm whitespace-nowrap transition-colors">
+            Pendentes
+        </a>
+        <a href="{% url 'index' %}?status=em_andamento" class="px-4 py-2 rounded-full {% if status_filter == 'em_andamento' %}bg-blue-600 text-white{% else %}bg-slate-200 text-slate-700 hover:bg-slate-300{% endif %} font-semibold text-sm whitespace-nowrap transition-colors">
+            Em Andamento
+        </a>
+        <a href="{% url 'index' %}?status=aguardando_pecas" class="px-4 py-2 rounded-full {% if status_filter == 'aguardando_pecas' %}bg-blue-600 text-white{% else %}bg-slate-200 text-slate-700 hover:bg-slate-300{% endif %} font-semibold text-sm whitespace-nowrap transition-colors">
+            Aguardando Peças
+        </a>
+        <a href="{% url 'index' %}?status=concluida" class="px-4 py-2 rounded-full {% if status_filter == 'concluida' %}bg-blue-600 text-white{% else %}bg-slate-200 text-slate-700 hover:bg-slate-300{% endif %} font-semibold text-sm whitespace-nowrap transition-colors">
+            Concluídas
+        </a>
+    </div>
+
+    {% if status_filter == 'em_andamento' %}
+    <div class="mb-6 flex gap-2 overflow-x-auto pb-2">
+        <a href="{% url 'index' %}?status=em_andamento" class="px-4 py-2 rounded-full {% if priority_filter == '' %}bg-blue-600 text-white{% else %}bg-slate-200 text-slate-700 hover:bg-slate-300{% endif %} font-semibold text-sm whitespace-nowrap transition-colors">
+            Todas prioridades
+        </a>
+        <a href="{% url 'index' %}?status=em_andamento&prioridade=baixa" class="px-4 py-2 rounded-full {% if priority_filter == 'baixa' %}bg-blue-600 text-white{% else %}bg-slate-200 text-slate-700 hover:bg-slate-300{% endif %} font-semibold text-sm whitespace-nowrap transition-colors">
+            Baixa
+        </a>
+        <a href="{% url 'index' %}?status=em_andamento&prioridade=media" class="px-4 py-2 rounded-full {% if priority_filter == 'media' %}bg-blue-600 text-white{% else %}bg-slate-200 text-slate-700 hover:bg-slate-300{% endif %} font-semibold text-sm whitespace-nowrap transition-colors">
+            Média
+        </a>
+        <a href="{% url 'index' %}?status=em_andamento&prioridade=alta" class="px-4 py-2 rounded-full {% if priority_filter == 'alta' %}bg-blue-600 text-white{% else %}bg-slate-200 text-slate-700 hover:bg-slate-300{% endif %} font-semibold text-sm whitespace-nowrap transition-colors">
+            Alta
+        </a>
+        <a href="{% url 'index' %}?status=em_andamento&prioridade=urgente" class="px-4 py-2 rounded-full {% if priority_filter == 'urgente' %}bg-blue-600 text-white{% else %}bg-slate-200 text-slate-700 hover:bg-slate-300{% endif %} font-semibold text-sm whitespace-nowrap transition-colors">
+            Urgente
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- Lista de OS -->
+    {% if os_ativas %}
+    <div class="space-y-4">
+        {% for os in os_ativas %}
+        <a href="{% url 'detalhes_os' os.pk %}" class="card-os block hover:shadow-md transition-shadow">
+            <div class="flex justify-between items-start mb-3">
+                {% if os.status == 'pendente' %}
+                <span class="status-badge bg-slate-100 text-slate-700">
+                    Pendente
+                </span>
+                {% elif os.status == 'em_andamento' %}
+                <span class="status-badge bg-blue-100 text-blue-700">
+                    Em Andamento
+                </span>
+                {% elif os.status == 'aguardando_pecas' %}
+                <span class="status-badge bg-amber-100 text-amber-700">
+                    Aguardando
+                </span>
+                {% elif os.status == 'concluida' %}
+                <span class="status-badge bg-green-100 text-green-700">
+                    Concluída
+                </span>
+                {% else %}
+                <span class="status-badge bg-red-100 text-red-700">
+                    Cancelada
+                </span>
+                {% endif %}
+                <span class="text-slate-400 text-[11px] font-medium uppercase tracking-tighter">
+                    Entrada: {{ os.data_entrada|date:"d/m" }}
+                </span>
+            </div>
+            
+            <h3 class="text-xl font-bold text-slate-800">{{ os.veiculo.modelo }}</h3>
+            <p class="text-blue-600 font-mono font-bold text-sm mb-2 italic">{{ os.veiculo.placa }}</p>
+            
+            <p class="text-slate-500 text-sm leading-relaxed line-clamp-2">
+                {{ os.problema_relatado }}
+            </p>
+
+            <div class="mt-4 pt-4 border-t border-slate-50 flex justify-between items-center">
+                <span class="text-slate-400 text-xs font-semibold uppercase">OS #{{ os.id }}</span>
+                <span class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-widest">
+                    Abrir
+                </span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="flex flex-col items-center justify-center py-20 text-center">
+        <span class="text-6xl mb-4">📋</span>
+        {% if status_filter == 'pendente' %}
+        <h3 class="text-xl font-bold text-slate-800 mb-2">Nenhuma OS pendente</h3>
+        {% elif status_filter == 'em_andamento' and priority_filter %}
+        <h3 class="text-xl font-bold text-slate-800 mb-2">Nenhuma OS em andamento com prioridade {{ priority_label }}</h3>
+        {% elif status_filter == 'em_andamento' %}
+        <h3 class="text-xl font-bold text-slate-800 mb-2">Nenhuma OS em andamento</h3>
+        {% elif status_filter == 'aguardando_pecas' %}
+        <h3 class="text-xl font-bold text-slate-800 mb-2">Nenhuma OS aguardando peças</h3>
+        {% elif status_filter == 'concluida' %}
+        <h3 class="text-xl font-bold text-slate-800 mb-2">Nenhuma OS concluída</h3>
+        {% elif status_filter == 'cancelada' %}
+        <h3 class="text-xl font-bold text-slate-800 mb-2">Nenhuma OS cancelada</h3>
+        {% else %}
+        <h3 class="text-xl font-bold text-slate-800 mb-2">Nenhuma ordem de serviço encontrada</h3>
+        {% endif %}
+        <p class="text-slate-500 text-sm mb-6">Ajuste os filtros ou crie uma nova ordem de serviço para começar</p>
+        <a href="{% url 'cadastro_os' %}" class="bg-blue-600 text-white px-6 py-3 rounded-2xl font-bold text-sm hover:bg-blue-700 transition-colors">
+            + Criar OS
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Botão Flutuante para Nova OS -->
+<a href="{% url 'cadastro_os' %}" class="fab-button">
+    +
+</a>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Clientes - OficinaOS{% endblock %}
+{% block header_title %}Clientes{% endblock %}
+{% block header_subtitle %}Gestão de clientes{% endblock %}
+
+{% block content %}
+<div class="p-4 pb-32">
+    <!-- Barra de Pesquisa -->
+    <div class="mb-6">
+        <form action="{% url 'lista_clientes' %}" method="GET" class="mb-6">
+            <div class="relative">
+                <input 
+                    name="q" 
+                    type="text" 
+                    placeholder="Buscar por nome..." 
+                    class="w-full px-4 py-3 pl-11 rounded-2xl border border-slate-200 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+                
+            </div>
+            <button type="submit" class="bg-blue-600 text-white px-6 py-3 rounded-2xl font-bold text-sm hover:bg-blue-700 transition-colors">
+                Buscar
+            </button>
+        </form>
+    </div>
+
+    {% if clientes %}
+        <div class="space-y-3">
+            {% for cliente in clientes %}
+            <div class="card-os">
+                <div class="flex items-start justify-between mb-3">
+                    <div class="flex-1">
+                        <h3 class="text-lg font-bold text-slate-800">{{ cliente.nome }}</h3>
+                        <p class="text-slate-500 text-sm">{{ cliente.veiculos.count }} veículo{{ cliente.veiculos.count|pluralize }}</p>
+                    </div>
+                    <span class="text-2xl">👤</span>
+                </div>
+
+                <div class="space-y-2 text-sm mb-4">
+                    {% if cliente.whatsapp %}
+                    <a href="https://wa.me/{{ cliente.whatsapp }}" class="flex items-center justify-between text-green-600 hover:text-green-700 font-semibold">
+                        <span>💬 {{ cliente.whatsapp }}</span>
+                        <span class="text-xs">→</span>
+                    </a>
+                    {% endif %}
+                    
+                    {% if cliente.telefone %}
+                    <a href="tel:{{ cliente.telefone }}" class="flex items-center justify-between text-blue-600 hover:text-blue-700 font-semibold">
+                        <span>📞 {{ cliente.telefone }}</span>
+                        <span class="text-xs">→</span>
+                    </a>
+                    {% endif %}
+                    
+                    {% if cliente.email %}
+                    <a href="mailto:{{ cliente.email }}" class="flex items-center justify-between text-slate-600 hover:text-slate-700 font-semibold">
+                        <span>📧 {{ cliente.email }}</span>
+                        <span class="text-xs">→</span>
+                    </a>
+                    {% endif %}
+                </div>
+
+                {% if cliente.ordens_servico.exists %}
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                    <div>
+                        <span class="text-xs text-slate-400">{{ cliente.ordens_servico.count }} ordem{{ cliente.ordens_servico.count|pluralize }}</span>
+                        <span class="inline-block w-2 h-2 rounded-full ml-2 {% if cliente.ativo %}bg-green-500{% else %}bg-slate-300{% endif %}"></span>
+                    </div>
+                    <a href="{% url 'editar_cliente' cliente.id %}" class="text-blue-600 hover:text-blue-700 font-semibold text-xs">Editar →</a>
+                </div>
+                {% else %}
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-xs text-slate-400">Sem ordens de serviço</span>
+                    <a href="{% url 'editar_cliente' cliente.id %}" class="text-blue-600 hover:text-blue-700 font-semibold text-xs">Editar →</a>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="flex flex-col items-center justify-center py-20 text-center">
+            <span class="text-6xl mb-4">👥</span>
+            <h3 class="text-xl font-bold text-slate-800 mb-2">Nenhum cliente cadastrado</h3>
+            <p class="text-slate-500 text-sm mb-6">Comece adicionando um novo cliente</p>
+            <a href="{% url 'cadastro_cliente' %}" class="bg-blue-600 text-white px-6 py-3 rounded-2xl font-bold text-sm hover:bg-blue-700 transition-colors">
+                + Adicionar Cliente
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Botão Flutuante para Novo Cliente -->
+<a href="{% url 'cadastro_cliente' %}" class="fab-button">
+    +
+</a>
+
+{% endblock %}

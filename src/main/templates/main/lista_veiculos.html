@@ -1,0 +1,90 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Veículos - OficinaOS{% endblock %}
+{% block header_title %}Veículos{% endblock %}
+{% block header_subtitle %}Frota de Clientes{% endblock %}
+
+{% block content %}
+<div class="p-4 pb-32">
+    <!-- Barra de Pesquisa -->
+    <div class="mb-6">
+       <form action="{% url 'lista_veiculos' %}" method="GET" class="mb-6">
+            <div class="relative">
+                <input 
+                    name="q" 
+                    type="text" 
+                    placeholder="Buscar por nome..." 
+                    class="w-full px-4 py-3 pl-11 rounded-2xl border border-slate-200 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+                
+            </div>
+            <button type="submit" class="bg-blue-600 text-white px-6 py-3 rounded-2xl font-bold text-sm hover:bg-blue-700 transition-colors">
+                Buscar
+            </button>
+        </form>
+    </div>
+
+    {% if veiculos %}
+        <div class="space-y-3">
+            {% for veiculo in veiculos %}
+            <div class="card-os">
+                <div class="flex items-start justify-between mb-3">
+                    <div class="flex-1">
+                        <h3 class="text-lg font-bold text-slate-800">{{ veiculo.modelo }}</h3>
+                        <p class="text-blue-600 font-mono font-bold text-sm">{{ veiculo.placa }}</p>
+                    </div>
+                    <span class="text-2xl">🚗</span>
+                </div>
+
+                <div class="space-y-2 text-sm mb-4">
+                    <div class="flex justify-between text-slate-600">
+                        <span>Marca:</span>
+                        <span class="font-semibold">{{ veiculo.get_marca_display }}</span>
+                    </div>
+                    <div class="flex justify-between text-slate-600">
+                        <span>Ano:</span>
+                        <span class="font-semibold">{{ veiculo.ano }}</span>
+                    </div>
+                    <div class="flex justify-between text-slate-600">
+                        <span>Cliente:</span>
+                        <span class="font-semibold text-blue-600">{{ veiculo.cliente.nome }}</span>
+                    </div>
+                    {% if veiculo.cor %}
+                    <div class="flex justify-between text-slate-600">
+                        <span>Cor:</span>
+                        <span class="font-semibold">{{ veiculo.cor }}</span>
+                    </div>
+                    {% endif %}
+                    {% if veiculo.quilometragem %}
+                    <div class="flex justify-between text-slate-600">
+                        <span>Quilometragem:</span>
+                        <span class="font-semibold">{{ veiculo.quilometragem|floatformat:0 }} km</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex gap-2">
+                    <p class="text-xs text-slate-400 flex-1">Cadastrado em {{ veiculo.data_cadastro|date:"d/m/Y" }}</p>
+                    <a href="{% url 'editar_veiculo' veiculo.id %}" class="text-blue-600 hover:text-blue-700 font-semibold text-xs">Editar →</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="flex flex-col items-center justify-center py-20 text-center">
+            <span class="text-6xl mb-4">🚗</span>
+            <h3 class="text-xl font-bold text-slate-800 mb-2">Nenhum veículo cadastrado</h3>
+            <p class="text-slate-500 text-sm mb-6">Comece adicionando um novo veículo à frota</p>
+            <a href="{% url 'cadastro_veiculo' %}" class="bg-blue-600 text-white px-6 py-3 rounded-2xl font-bold text-sm hover:bg-blue-700 transition-colors">
+                + Adicionar Veículo
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Botão Flutuante para Novo Veículo -->
+<a href="{% url 'cadastro_veiculo' %}" class="fab-button">
+    +
+</a>
+
+{% endblock %}

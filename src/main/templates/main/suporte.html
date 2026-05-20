@@ -1,0 +1,62 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Suporte - OficinaOS{% endblock %}
+
+{% block header_title %}Suporte Técnico{% endblock %}
+{% block header_subtitle %}Abra um chamado e nossa equipe retornará em breve{% endblock %}
+
+{% block content %}
+<div class="px-4 py-6 pb-32">
+    <div class="card-os border border-slate-800">
+        <h2 class="text-xl font-bold text-slate-100 mb-6">Solicitação de Suporte</h2>
+
+        {% if submitted %}
+            <div class="rounded-3xl bg-emerald-500/10 border border-emerald-500 p-5 mb-6">
+                <p class="text-emerald-200 font-semibold">Solicitação recebida! Em breve entraremos em contato.</p>
+            </div>
+        {% endif %}
+
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+
+            <div>
+                <label for="{{ form.nome.id_for_label }}" class="block text-sm font-medium text-slate-300 mb-2">Nome completo</label>
+                {{ form.nome }}
+                {% if form.nome.errors %}
+                    <p class="text-red-500 text-sm mt-1">{{ form.nome.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <label for="{{ form.whatsapp.id_for_label }}" class="block text-sm font-medium text-slate-300 mb-2">WhatsApp</label>
+                {{ form.whatsapp }}
+                {% if form.whatsapp.errors %}
+                    <p class="text-red-500 text-sm mt-1">{{ form.whatsapp.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <label for="{{ form.email.id_for_label }}" class="block text-sm font-medium text-slate-300 mb-2">Email</label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                    <p class="text-red-500 text-sm mt-1">{{ form.email.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <label for="{{ form.mensagem.id_for_label }}" class="block text-sm font-medium text-slate-300 mb-2">Mensagem</label>
+                {{ form.mensagem }}
+                {% if form.mensagem.errors %}
+                    <p class="text-red-500 text-sm mt-1">{{ form.mensagem.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="w-full bg-sky-500 text-slate-950 py-3 px-4 rounded-xl font-semibold hover:bg-sky-400 transition-colors">Enviar solicitação de suporte</button>
+        </form>
+
+        <div class="mt-6 text-center text-slate-400 text-sm">
+            <p>Se preferir, também estamos disponíveis pelo WhatsApp ou email.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

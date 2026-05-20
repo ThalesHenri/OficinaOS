@@ -1,0 +1,203 @@
+{% extends 'main/base.html' %}
+
+{% block title %}{% if form.instance.id %}Editar{% else %}Criar{% endif %} OS - OficinaOS{% endblock %}
+{% block header_title %}{% if form.instance.id %}Editar OS #{{ form.instance.id }}{% else %}Nova Ordem de Serviço{% endif %}{% endblock %}
+{% block header_subtitle %}Registre um novo problema{% endblock %}
+
+{% block content %}
+<div class="p-4 pb-32">
+    <form method="post" action="" class="space-y-6">
+        {% csrf_token %}
+
+        <!-- Seleção do Veículo -->
+        <div class="card-os">
+            <label class="block">
+                <span class="text-slate-500 text-xs font-semibold uppercase mb-2 block">Veículo *</span>
+                {{ form.veiculo }}
+                {% if form.veiculo.errors %}
+                    <p class="text-red-500 text-sm mt-2">{{ form.veiculo.errors.0 }}</p>
+                {% endif %}
+            </label>
+        </div>
+
+        <!-- Problema Relatado -->
+        <div class="card-os">
+            <label class="block">
+                <span class="text-slate-500 text-xs font-semibold uppercase mb-2 block">Problema Relatado *</span>
+                <textarea name="problema_relatado" required maxlength="500" 
+                    class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:focus:border-sky-400 dark:focus:ring-sky-500/30 resize-none h-24"
+                    placeholder="Descreva o problema do veículo...">{{ form.instance.problema_relatado }}</textarea>
+                <p class="text-xs text-slate-400 mt-2">Máximo 500 caracteres</p>
+            </label>
+        </div>
+
+       
+
+        <!-- Status e Prioridade -->
+        <div class="grid grid-cols-2 gap-4">
+            <div class="card-os">
+                <label class="block">
+                    <span class="text-slate-500 text-xs font-semibold uppercase mb-2 block">Status</span>
+                    {{ form.status }}
+                    {% if form.status.errors %}
+                        <p class="text-red-500 text-sm mt-2">{{ form.status.errors.0 }}</p>
+                    {% endif %}
+                </label>
+            </div>
+
+            <div class="card-os">
+                <label class="block">
+                    <span class="text-slate-500 text-xs font-semibold uppercase mb-2 block">Prioridade</span>
+                    {{ form.prioridade }}
+                    {% if form.prioridade.errors %}
+                        <p class="text-red-500 text-sm mt-2">{{ form.prioridade.errors.0 }}</p>
+                    {% endif %}
+                </label>
+            </div>
+        </div>
+
+        <!-- Peças Usadas -->
+        <div class="card-os">
+            <label class="block">
+                <span class="text-slate-500 text-xs font-semibold uppercase mb-2 block">Peças Usadas</span>
+                <div id="pecas-list" class="space-y-2">
+                    <div class="peca-row grid grid-cols-12 gap-2 items-center">
+                        <input type="text" name="peca_nome" placeholder="Nome da peça" class="col-span-4 w-full px-3 py-2 rounded-xl border border-slate-200" />
+                        <input type="number" name="peca_qtd" placeholder="Qtd" min="1" value="1" class="col-span-2 w-full px-3 py-2 rounded-xl border border-slate-200" />
+                        <input type="text" name="peca_valor" placeholder="R$ 0.00" class="col-span-3 w-full px-3 py-2 rounded-xl border border-slate-200" />
+                        <button type="button" class="col-span-3 remove-peca bg-red-500 text-white py-2 px-3 rounded-xl text-sm text-center w-full">Remover</button>
+                    </div>
+                    {% if form.instance.pk and form.instance.pecas.all %}
+                        {% for p in form.instance.pecas.all %}
+                            <div class="peca-row grid grid-cols-12 gap-2 items-center">
+                                <input type="text" name="peca_nome" value="{{ p.nome }}" class="col-span-4 w-full px-3 py-2 rounded-xl border border-slate-200" />
+                                <input type="number" name="peca_qtd" value="{{ p.quantidade }}" min="1" class="col-span-2 w-full px-3 py-2 rounded-xl border border-slate-200" />
+                                <input type="text" name="peca_valor" value="{{ p.valor_unitario }}" class="col-span-3 w-full px-3 py-2 rounded-xl border border-slate-200" />
+                                <button type="button" class="col-span-3 remove-peca bg-red-500 text-white py-2 px-3 rounded-xl text-sm text-center w-full">Remover</button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <div class="mt-2">
+                    <button type="button" id="add-peca" class="bg-green-500 text-white py-2 px-4 rounded-xl font-bold">Adicionar peça</button>
+                </div>
+                <p class="text-xs text-slate-400 mt-2">Liste as peças utilizadas e seus valores. O sistema calcula o total automaticamente.</p>
+            </label>
+        </div>
+
+        <!-- Mão de Obra -->
+        <div class="card-os">
+            <label class="block">
+                <span class="text-slate-500 text-xs font-semibold uppercase mb-2 block">Mão de Obra (R$)</span>
+                {{ form.mao_de_obra }}
+                {% if form.mao_de_obra.errors %}
+                    <p class="text-red-500 text-sm mt-2">{{ form.mao_de_obra.errors.0 }}</p>
+                {% endif %}
+                <p class="text-xs text-slate-400 mt-2">Digite o valor da mão de obra.</p>
+            </label>
+        </div>
+
+        <!-- Total Calculado -->
+        <div class="card-os">
+            <label class="block">
+                <span class="text-slate-500 text-xs font-semibold uppercase mb-2 block">Total do Serviço (R$)</span>
+                <div id="total-servico" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-900">R$ 0.00</div>
+                <p class="text-xs text-slate-400 mt-2">Soma da mão de obra + peças (calculado automaticamente).</p>
+            </label>
+        </div>
+
+        <!-- Observações -->
+        <div class="card-os">
+            <label class="block">
+                <span class="text-slate-500 text-xs font-semibold uppercase mb-2 block">Observações</span>
+                {{ form.observacoes }}
+                {% if form.observacoes.errors %}
+                    <p class="text-red-500 text-sm mt-2">{{ form.observacoes.errors.0 }}</p>
+                {% endif %}
+                <p class="text-xs text-slate-400 mt-2">Máximo 500 caracteres</p>
+            </label>
+        </div>
+
+        <!-- Botões -->
+        <div class="grid grid-cols-2 gap-3">
+            <a href="{% url 'index' %}" class="bg-slate-200 text-slate-800 py-3 rounded-2xl font-bold uppercase text-center hover:bg-slate-300 transition-colors">
+                Cancelar
+            </a>
+            <button type="submit" class="bg-blue-600 text-white py-3 rounded-2xl font-bold uppercase hover:bg-blue-700 transition-colors">
+                {% if form.instance.id %}Salvar Alterações{% else %}Criar OS{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function parseMoney(v){
+    if(!v || v === '') return 0;
+    // Se já é um número, retorna direto
+    var num = parseFloat(v);
+    if(!isNaN(num)) return num;
+    // Caso contrário, tenta fazer parsing de string formatada
+    v = String(v).replace('R$','').trim().replace(/\./g,'').replace(',','.');
+    v = v.replace(/[^0-9\.-]/g,'');
+    var f = parseFloat(v);
+    return isNaN(f)?0:f;
+}
+
+function formatMoney(n){
+    return 'R$ ' + n.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+}
+
+function calcularTotal(){
+    var totalPecas = 0.0;
+    document.querySelectorAll('#pecas-list .peca-row').forEach(function(row){
+        var nome = row.querySelector('[name="peca_nome"]')?.value || '';
+        if(!nome.trim()) return;
+        var qtd = parseInt(row.querySelector('[name="peca_qtd"]')?.value || '1') || 1;
+        var val = parseMoney(row.querySelector('[name="peca_valor"]')?.value || '0');
+        totalPecas += qtd * val;
+    });
+    var mao = parseMoney(document.querySelector('[name="mao_de_obra"]')?.value || '0');
+    var total = totalPecas + mao;
+    var el = document.getElementById('total-servico');
+    if(el) el.textContent = formatMoney(total);
+}
+
+document.addEventListener('click', function(e){
+    if(e.target && e.target.id === 'add-peca'){
+        var container = document.getElementById('pecas-list');
+        var template = document.querySelector('#pecas-list .peca-row');
+        var novo = template.cloneNode(true);
+        // limpa valores
+        novo.querySelectorAll('input').forEach(function(i){ if(i.name==='peca_qtd') i.value='1'; else i.value=''; });
+        container.appendChild(novo);
+        calcularTotal();
+    }
+    if(e.target && e.target.classList.contains('remove-peca')){
+        var row = e.target.closest('.peca-row');
+        if(row){
+            var container = document.getElementById('pecas-list');
+            // se for o último, apenas limpa
+            if(container.querySelectorAll('.peca-row').length <= 1){
+                row.querySelectorAll('input').forEach(function(i){ if(i.name==='peca_qtd') i.value='1'; else i.value=''; });
+            } else {
+                row.remove();
+            }
+            calcularTotal();
+        }
+    }
+});
+
+document.addEventListener('input', function(e){
+    if(e.target && (e.target.name==='peca_valor' || e.target.name==='peca_qtd' || e.target.name==='peca_nome' || e.target.name==='mao_de_obra')){
+        calcularTotal();
+    }
+});
+
+// calcular ao carregar - usando timeout para garantir que o DOM está pronto
+setTimeout(function(){
+    calcularTotal();
+}, 100);
+</script>
+{% endblock %}

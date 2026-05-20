@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style type="text/tailwindcss">
+        @layer base {
+            body {
+                font-family: 'Inter', sans-serif;
+                @apply bg-white text-slate-900;
+            }
+            .dark body {
+                @apply bg-slate-950 text-slate-100;
+            }
+            .dark .bg-white {
+                background-color: white !important;
+            }
+            .dark .bg-slate-50,
+            .dark .bg-slate-100 {
+                background-color: whitesmoke!important;
+            }
+            .dark .bg-slate-200 {
+                background-color: #94a3b8 !important;
+            }
+            .dark .bg-slate-300 {
+                background-color: #94a3b8 !important;
+            }
+            .dark .bg-blue-50 {
+                background-color: whitesmoke !important;
+            }
+            .dark .bg-green-50 {
+                background-color: #94a3b8 !important;
+            }
+            .dark .bg-amber-50 {
+                background-color: #3f310d !important;
+            }
+            .dark .bg-emerald-500\/10 {
+                background-color: #052e16 !important;
+            }
+            .dark .border-slate-100,
+            .dark .border-slate-200 {
+                border-color: rgba(148,163,184,0.16) !important;
+            }
+            .dark .text-slate-900,
+            .dark .text-slate-800,
+            .dark .text-slate-700 {
+                color: #052e16 !important;
+            }
+
+            .dark .text-slate-500{
+                color: #334155 !important;
+            }
+        
+            .dark .text-slate-400 {
+                color: #334155 !important;
+            }
+            .dark .placeholder-slate-400 {
+                color: #334155 !important;
+            }
+            .dark .text-slate-300 {
+                color: #334155 !important;
+            }
+            .dark .text-slate-200 {
+                color: #94a3b8 !important;
+            }
+            .dark .text-slate-100 {
+                color: #334155 !important;
+            }
+            .dark .max-w-lg {
+                background-color: white !important;
+            }
+
+            
+            
+        }
+        @layer components {
+            /* Estilizando os Cards de OS como um componente reutilizável */
+            .card-os {
+                @apply bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-[0_8px_30px_rgb(0,0,0,0.08)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.25)]
+                    border border-slate-200 dark:border-slate-800 transition-all active:scale-[0.98];
+            }
+            /* Estilo do Botão Flutuante (FAB) */
+            .fab-button {
+                @apply fixed bottom-24 right-6 bg-sky-500 text-white w-16 h-16 
+                    rounded-full shadow-2xl shadow-sky-500/20 flex items-center 
+                    justify-center text-3xl transition-transform hover:bg-sky-400;
+            }
+            /* Badge de Status */
+            .status-badge {
+                @apply text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider;
+            }
+        }
+    </style>
+    <title>{% block title %}OficinaOS{% endblock %}</title>
+</head>
+<body class="bg-white dark:bg-slate-950 font-sans">
+
+    <!-- Header Mobile-First -->
+    <header class="sticky top-0 z-40 bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="max-w-lg mx-auto px-4 py-4 flex items-center justify-between gap-3">
+            <div>
+                <h1 class="text-2xl font-bold text-sky-400">
+                    {% block header_title %}OficinaOS{% endblock %}
+                </h1>
+                <p class="text-xs text-slate-400 font-medium">{% block header_subtitle %}Gerenciador de Ordens{% endblock %}</p>
+                {% if user.is_authenticated %}
+                    <p class="text-xs text-slate-400">Olá, {{ user.username }}!</p>
+                {% endif %}
+            </div>
+            <div class="flex items-center gap-2">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'metricas' %}" class="text-sm text-slate-300 hover:text-white">Métricas</a>
+                    <form action="{% url 'logout' %}" method="post" class="inline">
+                        {% csrf_token %}
+                        <button type="submit" class="text-sm text-slate-300 hover:text-white">Sair</button>
+                    </form>
+                    <a href="{% url 'suporte' %}" class="text-sm text-slate-300 hover:text-white">Ajuda</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="text-sm text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Entrar</a>
+                    <a href="{% url 'contato' %}" class="text-sm text-sky-500 dark:text-sky-300 hover:text-sky-700 dark:hover:text-sky-100">Contato</a>
+                {% endif %}
+                <button id="theme-toggle" type="button" class="w-10 h-10 rounded-full bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors">🌙</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-lg mx-auto">
+        {% block content %}
+        <!-- Conteúdo padrão será sobrescrito pelas páginas filhas -->
+        {% endblock %}
+    </main>
+
+    <!-- Tab Bar Navigation (Mobile) -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 shadow-2xl">
+        <div class="max-w-lg mx-auto px-4 py-2 flex justify-around items-center">
+            {% if user.is_authenticated %}
+            <a href="{% url 'index' %}" class="flex flex-col items-center justify-center w-16 h-16 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-2xl transition-colors">
+                <span class="text-2xl">📋</span>
+                <span class="text-[10px] font-semibold mt-1">Início</span>
+            </a>
+            {% else %}
+            <a href="{% url 'landing' %}" class="flex flex-col items-center justify-center w-16 h-16 text-slate-300 hover:text-white hover:bg-slate-800 rounded-2xl transition-colors">
+                <span class="text-2xl">🏠</span>
+                <span class="text-[10px] font-semibold mt-1">Home</span>
+            </a>
+            {% endif %}
+            <a href="{% url 'lista_veiculos' %}" class="flex flex-col items-center justify-center w-16 h-16 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-2xl transition-colors">
+                <span class="text-2xl">🚗</span>
+                <span class="text-[10px] font-semibold mt-1">Veículos</span>
+            </a>
+            <a href="{% url 'lista_clientes' %}" class="flex flex-col items-center justify-center w-16 h-16 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-2xl transition-colors">
+                <span class="text-2xl">👥</span>
+                <span class="text-[10px] font-semibold mt-1">Clientes</span>
+            </a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'metricas' %}" class="flex flex-col items-center justify-center w-16 h-16 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-2xl transition-colors">
+                <span class="text-2xl">📈</span>
+                <span class="text-[10px] font-semibold mt-1">Métricas</span>
+            </a>
+            {% elif user.is_staff %}
+            <a href="/admin/" class="flex flex-col items-center justify-center w-16 h-16 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-2xl transition-colors">
+                <span class="text-2xl">⚙️</span>
+                <span class="text-[10px] font-semibold mt-1">Admin</span>
+            </a>
+            {% else %}
+            <a href="{% url 'contato' %}" class="flex flex-col items-center justify-center w-16 h-16 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-2xl transition-colors">
+                <span class="text-2xl">✉️</span>
+                <span class="text-[10px] font-semibold mt-1">Contato</span>
+            </a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- Padding para tab bar -->
+    <div class="h-24"></div>
+
+    <script>
+        const themeToggle = document.getElementById('theme-toggle');
+        if (themeToggle) {
+            const preferredTheme = localStorage.getItem('theme') || 'light';
+            document.body.classList.toggle('dark', preferredTheme === 'dark');
+            themeToggle.textContent = preferredTheme === 'dark' ? '☀️' : '🌙';
+
+            themeToggle.addEventListener('click', () => {
+                const isDark = document.body.classList.toggle('dark');
+                localStorage.setItem('theme', isDark ? 'dark' : 'light');
+                themeToggle.textContent = isDark ? '☀️' : '🌙';
+            });
+        }
+    </script>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

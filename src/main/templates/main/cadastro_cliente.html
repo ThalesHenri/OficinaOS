@@ -1,0 +1,109 @@
+{% extends 'main/base.html' %}
+
+{% block title %}{% if form.instance.id %}Editar{% else %}Novo{% endif %} Cliente - OficinaOS{% endblock %}
+{% block header_title %}{% if form.instance.id %}Editar Cliente{% else %}Novo Cliente{% endif %}{% endblock %}
+{% block header_subtitle %}Cadastre um cliente{% endblock %}
+
+{% block content %}
+<div class="p-4 pb-32">
+    <form method="post" action="" class="space-y-6">
+        {% csrf_token %}
+
+        <!-- Nome -->
+        <div class="card-os">
+            <label class="block">
+                <span class="text-slate-500 text-xs font-semibold uppercase mb-2 block">Nome Completo *</span>
+                <input type="text" name="nome" required maxlength="200"
+                    class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    placeholder="João Silva"
+                    value="{{ form.instance.nome }}">
+            </label>
+        </div>
+
+        <!-- WhatsApp -->
+        <div class="card-os">
+            <label class="block">
+                <span class="text-slate-500 text-xs font-semibold uppercase mb-2 block">WhatsApp</span>
+                <input type="tel" name="whatsapp" maxlength="20"
+                    class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    placeholder="(11) 99999-9999"
+                    value="{{ form.instance.whatsapp }}">
+                <p class="text-xs text-slate-400 mt-2">Com DDD e código do país se necessário</p>
+            </label>
+        </div>
+
+        <!-- Telefone e Email -->
+        <div class="grid grid-cols-2 gap-4">
+            <div class="card-os">
+                <label class="block">
+                    <span class="text-slate-500 text-xs font-semibold uppercase mb-2 block">Telefone</span>
+                    <input type="tel" name="telefone" maxlength="20"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                        placeholder="(11) 3000-0000"
+                        value="{{ form.instance.telefone }}">
+                </label>
+            </div>
+
+            <div class="card-os">
+                <label class="block">
+                    <span class="text-slate-500 text-xs font-semibold uppercase mb-2 block">Email</span>
+                    <input type="email" name="email" maxlength="254"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                        placeholder="joao@email.com"
+                        value="{{ form.instance.email }}">
+                </label>
+            </div>
+        </div>
+
+        <!-- Status -->
+        <div class="card-os">
+            <label class="flex items-center gap-3 cursor-pointer">
+                <input type="checkbox" name="ativo" {% if form.instance.ativo %}checked{% endif %} class="w-5 h-5 rounded border-slate-300 text-blue-600 focus:ring-2 focus:ring-blue-100">
+                <span class="text-slate-700 font-semibold">Cliente ativo</span>
+            </label>
+            <p class="text-xs text-slate-400 mt-2">Marque para que este cliente possa receber novas ordens</p>
+        </div>
+
+        <!-- Observações -->
+        <div class="card-os">
+            <label class="block">
+                <span class="text-slate-500 text-xs font-semibold uppercase mb-2 block">Observações</span>
+                <textarea name="observacoes" maxlength="500" rows="3"
+                    class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 resize-none"
+                    placeholder="Notas adicionais sobre o cliente..."></textarea>
+                <p class="text-xs text-slate-400 mt-2">Máximo 500 caracteres</p>
+            </label>
+        </div>
+
+        <!-- Informações de Cadastro -->
+        {% if form.instance.id %}
+        <div class="card-os bg-slate-50 border-slate-200">
+            <div class="space-y-2 text-sm">
+                <div class="flex justify-between text-slate-600">
+                    <span>Cadastrado em:</span>
+                    <span class="font-semibold">{{ form.instance.data_cadastro|date:"d/m/Y H:i" }}</span>
+                </div>
+                <div class="flex justify-between text-slate-600">
+                    <span>Veículos:</span>
+                    <span class="font-semibold">{{ form.instance.veiculos.count }}</span>
+                </div>
+                <div class="flex justify-between text-slate-600">
+                    <span>Ordens de Serviço:</span>
+                    <span class="font-semibold">{{ form.instance.ordens_servico.count }}</span>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Botões -->
+        <div class="grid grid-cols-2 gap-3">
+            <a href="{% url 'lista_clientes' %}" class="bg-slate-200 text-slate-800 py-3 rounded-2xl font-bold uppercase text-center hover:bg-slate-300 transition-colors">
+                Cancelar
+            </a>
+            <button type="submit" class="bg-blue-600 text-white py-3 rounded-2xl font-bold uppercase hover:bg-blue-700 transition-colors">
+                {% if form.instance.id %}Atualizar{% else %}Cadastrar{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
