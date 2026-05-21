@@ -1,0 +1,92 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Confirmar Exclusão - OficinaOS{% endblock %}
+{% block header_title %}Confirmação de Exclusão{% endblock %}
+{% block header_subtitle %}Tem certeza que deseja prosseguir?{% endblock %}
+
+{% block content %}
+<div class="p-4 pb-32">
+    <div class="max-w-2xl mx-auto">
+        <!-- Card de Confirmação -->
+        <div class="bg-white rounded-2xl shadow-lg p-8 border-l-4 border-red-500">
+            <div class="flex items-center mb-6">
+                <span class="text-6xl mr-4">⚠️</span>
+                <div>
+                    <h2 class="text-2xl font-bold text-red-600">Atenção!</h2>
+                    <p class="text-slate-600">Esta ação é irreversível</p>
+                </div>
+            </div>
+
+            <div class="bg-red-50 border border-red-200 rounded-xl p-4 mb-6">
+                <p class="text-slate-800 text-lg mb-2">
+                    Você está prestes a <strong>deletar</strong> o seguinte {{ tipo_objeto|lower }}:
+                </p>
+                <p class="text-2xl font-bold text-red-600 break-words">
+                    {{ nome_objeto }}
+                </p>
+            </div>
+
+            <!-- Informações sobre o que será deletado -->
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6">
+                <h3 class="font-bold text-slate-800 mb-3">📋 O que será deletado:</h3>
+                <ul class="space-y-2 text-slate-700">
+                    {% if tipo_objeto == 'Cliente' %}
+                        <li class="flex items-center">
+                            <span class="text-blue-600 mr-2">✓</span>
+                            <span>O cliente: <strong>{{ nome_objeto }}</strong></span>
+                        </li>
+                        {% if veiculos_count > 0 %}
+                        <li class="flex items-center">
+                            <span class="text-orange-600 mr-2">✓</span>
+                            <span><strong>{{ veiculos_count }}</strong> veículo{{ veiculos_count|pluralize }} associado{{ veiculos_count|pluralize }}</span>
+                        </li>
+                        {% endif %}
+                        {% if ordens_count > 0 %}
+                        <li class="flex items-center">
+                            <span class="text-red-600 mr-2">✓</span>
+                            <span><strong>{{ ordens_count }}</strong> ordem{{ ordens_count|pluralize }} de serviço associada{{ ordens_count|pluralize }}</span>
+                        </li>
+                        {% endif %}
+                    {% elif tipo_objeto == 'Veículo' %}
+                        <li class="flex items-center">
+                            <span class="text-blue-600 mr-2">✓</span>
+                            <span>O veículo: <strong>{{ nome_objeto }}</strong></span>
+                        </li>
+                        <li class="flex items-center">
+                            <span class="text-slate-600 mr-2">→</span>
+                            <span>Cliente: <strong>{{ cliente_nome }}</strong></span>
+                        </li>
+                        {% if ordens_count > 0 %}
+                        <li class="flex items-center">
+                            <span class="text-red-600 mr-2">✓</span>
+                            <span><strong>{{ ordens_count }}</strong> ordem{{ ordens_count|pluralize }} de serviço associada{{ ordens_count|pluralize }}</span>
+                        </li>
+                        {% endif %}
+                    {% endif %}
+                </ul>
+            </div>
+
+            <!-- Botões de Ação -->
+            <div class="flex gap-4">
+                <!-- Botão Cancelar -->
+                <a href="{% if tipo_objeto == 'Cliente' %}{% url 'lista_clientes' %}{% else %}{% url 'lista_veiculos' %}{% endif %}" 
+                   class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-3 px-6 rounded-2xl transition-colors text-center">
+                    ← Cancelar
+                </a>
+
+                <!-- Botão Deletar (Confirmar) -->
+                <form method="post" class="flex-1">
+                    {% csrf_token %}
+                    <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-2xl transition-colors">
+                        🗑️ Deletar Permanentemente
+                    </button>
+                </form>
+            </div>
+
+            <p class="text-xs text-slate-500 text-center mt-6">
+                Esta ação não pode ser desfeita. Todos os dados associados serão removidos do sistema.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

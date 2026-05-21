@@ -1,5 +1,5 @@
 from django.shortcuts import redirect
-from django.views.generic import ListView, DetailView, CreateView, UpdateView, TemplateView, RedirectView
+from django.views.generic import ListView, DetailView, CreateView, UpdateView, TemplateView, RedirectView, DeleteView
 from django.urls import reverse_lazy
 from django.db.models import Q, Sum, Avg
 from django.shortcuts import get_object_or_404
@@ -497,6 +497,62 @@ class RastreamentoOSPublicaView(DetailView):
         token = self.kwargs.get('token')
         os = get_object_or_404(OrdemServico, access_token=token)
         return os
+
+
+class DeletarClienteView(LoginRequiredMixin, DeleteView):
+    """Deletar cliente e suas respectivas ordens de serviço"""
+    model = Cliente
+    template_name = 'main/confirmar_delecao.html'
+    context_object_name = 'objeto'
+    success_url = reverse_lazy('lista_clientes')
+    
+    def get_queryset(self):
+        """Garantir que o usuário só possa deletar seus próprios clientes"""
+        return super().get_queryset().filter(user=self.request.user)
+    
+    def form_valid(self, form):
+        """Deletar cliente e suas ordens de serviço (CASCADE automático)"""
+        cliente = self.get_object()
+        nome_cliente = cliente.nome
+        response = super().form_valid(form)
+        messages.success(self.request, f'Cliente "{nome_cliente}" e suas ordens de serviço foram deletados com sucesso!')
+        return response
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['tipo_objeto'] = 'Cliente'
+        context['nome_objeto'] = self.object.nome
+        context['ordens_count'] = self.object.ordens_servico.count()
+        context['veiculos_count'] = self.object.veiculos.count()
+        return context
+
+
+class DeletarVeiculoView(LoginRequiredMixin, DeleteView):
+    """Deletar veículo e suas respectivas ordens de serviço"""
+    model = Veiculo
+    template_name = 'main/confirmar_delecao.html'
+    context_object_name = 'objeto'
+    success_url = reverse_lazy('lista_veiculos')
+    
+    def get_queryset(self):
+        """Garantir que o usuário só possa deletar seus próprios veículos"""
+        return super().get_queryset().filter(user=self.request.user)
+    
+    def form_valid(self, form):
+        """Deletar veículo e suas ordens de serviço (CASCADE automático)"""
+        veiculo = self.get_object()
+        descricao_veiculo = f"{veiculo.modelo} ({veiculo.placa})"
+        response = super().form_valid(form)
+        messages.success(self.request, f'Veículo "{descricao_veiculo}" e suas ordens de serviço foram deletados com sucesso!')
+        return response
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['tipo_objeto'] = 'Veículo'
+        context['nome_objeto'] = f"{self.object.modelo} ({self.object.placa})"
+        context['ordens_count'] = self.object.ordens_servico.count()
+        context['cliente_nome'] = self.object.cliente.nome
+        return context
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

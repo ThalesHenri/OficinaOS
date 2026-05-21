@@ -11,6 +11,8 @@ from .views import (
     EditarVeiculoView,
     CadastroClienteView,
     EditarClienteView,
+    DeletarClienteView,
+    DeletarVeiculoView,
     MetricasView,
     FaturamentoView,
     ContatoView,
@@ -47,9 +49,11 @@ urlpatterns = [
     path('veiculos/', ListaVeiculosView.as_view(), name='lista_veiculos'),
     path('veiculos/novo/', CadastroVeiculoView.as_view(), name='cadastro_veiculo'),
     path('veiculos/<int:pk>/editar/', EditarVeiculoView.as_view(), name='editar_veiculo'),
+    path('veiculos/<int:pk>/deletar/', DeletarVeiculoView.as_view(), name='deletar_veiculo'),
     
     # Clientes
     path('clientes/', ListaClientesView.as_view(), name='lista_clientes'),
     path('clientes/novo/', CadastroClienteView.as_view(), name='cadastro_cliente'),
     path('clientes/<int:pk>/editar/', EditarClienteView.as_view(), name='editar_cliente'),
+    path('clientes/<int:pk>/deletar/', DeletarClienteView.as_view(), name='deletar_cliente'),
 ]
